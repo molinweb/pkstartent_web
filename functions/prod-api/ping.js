@@ -5,18 +5,19 @@ async function tryFetch(label, url, headers) {
     out.status = r.status;
     out.ct = r.headers.get('content-type');
     var t = await r.text();
-    out.body = t.slice(0, 140);
+    out.body = t.slice(0, 120);
   } catch (e) {
     out.err = String(e && e.message ? e.message : e);
   }
   return out;
 }
 export async function onRequest(context) {
-  var results = [];
-  results.push(await tryFetch('ip80', 'http://101.133.162.94/prod-api/captchaImage'));
-  results.push(await tryFetch('ip8080', 'http://101.133.162.94:8080/captchaImage'));
-  results.push(await tryFetch('nip80', 'http://101.133.162.94.nip.io/prod-api/captchaImage'));
-  results.push(await tryFetch('nip80hostip', 'http://101.133.162.94.nip.io/prod-api/captchaImage', { Host: '101.133.162.94' }));
-  results.push(await tryFetch('sslip-hostip', 'http://101.133.162.94.sslip.io/prod-api/captchaImage', { Host: '101.133.162.94' }));
-  return new Response(JSON.stringify(results), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  var r = [];
+  r.push(await tryFetch('nip82', 'http://101.133.162.94.nip.io:82/prod-api/captchaImage'));
+  r.push(await tryFetch('nip82-lsdjwl', 'http://101.133.162.94:82/prod-api/captchaImage', { Host: 'lsdjwl.com' }));
+  r.push(await tryFetch('nip82-lsdjwl-host', 'http://101.133.162.94.nip.io:82/prod-api/captchaImage', { Host: 'lsdjwl.com' }));
+  r.push(await tryFetch('nip8080-lsdjwl', 'http://101.133.162.94.nip.io:8080/captchaImage', { Host: 'lsdjwl.com' }));
+  r.push(await tryFetch('example80', 'http://example.com/'));
+  r.push(await tryFetch('ip82-lsdjwl', 'http://101.133.162.94:82/prod-api/captchaImage', { Host: 'lsdjwl.com' }));
+  return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 }
