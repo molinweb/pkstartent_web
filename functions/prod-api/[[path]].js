@@ -1,7 +1,7 @@
 // 披星客独立站 · /prod-api/* 边缘反代（Cloudflare Pages Functions）
 // 浏览器同源请求 https://pkstartent.com/prod-api/xxx -> 阿里云源站 82 端 nginx（剥离前缀）-> 后端 8080
 // 目标：兼容 pkstartent.com 挂载的 CDN 静态托管（未知路径会回退 index.html），让独立站可正常调用询盘等后端接口
-var ORIGIN = 'http://101.133.162.94:82';
+var ORIGIN = 'http://101.133.162.94';
 
 export async function onRequest(context) {
   var req = context.request;
