@@ -27,7 +27,8 @@
   -webkit-font-smoothing: antialiased;
 }
 .ci-root [hidden] { display: none !important; }
-.ci-root button {
+/* 注意：用 :where() 把重置选择器权重降到 (0,0,1)，否则它会压过所有单类名按钮样式（padding/背景/文字色全部失效） */
+:where(.ci-root) button {
   -webkit-appearance: none;
   appearance: none;
   border: 0;
@@ -135,7 +136,7 @@ body.ci-modal-open { overflow: hidden !important; }
   align-items: center;
   gap: 8px;
   height: 40px;
-  padding: 0 21px 0 23px;
+  padding: 0 23px 0 25px;
   border-radius: 999px;
   background: #fff;
   color: #8a4f08;
@@ -177,6 +178,21 @@ body.ci-modal-open { overflow: hidden !important; }
 
 /* ---------------- 小形态 ---------------- */
 .ci-mini-wrap { position: fixed; z-index: 2147482000; top: 84px; right: 16px; width: 58px; height: 58px; }
+/* 外圈呼吸光环：持续吸引注意 */
+.ci-mini-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(247, 166, 35, .85);
+  animation: ci-mini-ring 2.4s cubic-bezier(.2, .6, .35, 1) infinite;
+  pointer-events: none;
+}
+@keyframes ci-mini-ring {
+  0% { transform: scale(1); opacity: .85; }
+  70% { transform: scale(1.9); opacity: 0; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
 .ci-mini {
   position: relative;
   width: 58px;
@@ -189,11 +205,22 @@ body.ci-modal-open { overflow: hidden !important; }
   justify-content: center;
   box-shadow: 0 14px 30px -8px rgba(180, 105, 10, .65), inset 0 1px 0 rgba(255, 255, 255, .45);
   transition: transform .2s, box-shadow .2s;
-  animation: ci-pop .28s cubic-bezier(.2, .85, .3, 1);
+  animation: ci-mini-breathe 2.4s ease-in-out infinite, ci-pop .28s cubic-bezier(.2, .85, .3, 1);
 }
-.ci-mini:hover { transform: translateY(-2px) scale(1.06); box-shadow: 0 18px 38px -8px rgba(180, 105, 10, .72); }
-.ci-mini:active { transform: scale(.98); }
-.ci-mini > svg { width: 27px; height: 27px; }
+@keyframes ci-mini-breathe {
+  0%, 100% { box-shadow: 0 14px 30px -8px rgba(180, 105, 10, .65), 0 0 0 0 rgba(247, 166, 35, .42), inset 0 1px 0 rgba(255, 255, 255, .45); }
+  50% { box-shadow: 0 18px 36px -6px rgba(180, 105, 10, .72), 0 0 0 9px rgba(247, 166, 35, 0), inset 0 1px 0 rgba(255, 255, 255, .55); }
+}
+.ci-mini:hover { transform: translateY(-2px) scale(1.07); box-shadow: 0 20px 40px -8px rgba(180, 105, 10, .78), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.ci-mini:active { transform: scale(.97); }
+.ci-mini > svg { width: 27px; height: 27px; animation: ci-mini-wiggle 3.4s ease-in-out infinite; transform-origin: 50% 60%; }
+@keyframes ci-mini-wiggle {
+  0%, 76%, 100% { transform: rotate(0deg); }
+  81% { transform: rotate(-10deg); }
+  86% { transform: rotate(9deg); }
+  91% { transform: rotate(-5deg); }
+  96% { transform: rotate(3deg); }
+}
 .ci-mini-badge {
   position: absolute;
   top: 1px;
@@ -206,44 +233,46 @@ body.ci-modal-open { overflow: hidden !important; }
   box-shadow: 0 0 0 0 rgba(34, 197, 94, .55);
   animation: ci-pulse 2s infinite;
 }
-.ci-mini::after {
-  content: attr(data-tip);
-  position: absolute;
-  right: calc(100% + 14px);
-  top: 50%;
-  transform: translateY(-50%) scale(.96);
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--ci-ink);
-  color: #fff;
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.3;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .16s, transform .16s;
-  box-shadow: 0 8px 20px rgba(5, 15, 30, .3);
-}
-.ci-mini:hover::after { opacity: 1; transform: translateY(-50%) scale(1); }
+/* 展开大卡：小图标左侧的胶囊按钮（明确「展开欢迎卡片」入口） */
 .ci-mini-expand {
   position: absolute;
-  left: -8px;
-  bottom: -3px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #fff;
-  color: #a86412;
-  display: flex;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  box-shadow: 0 5px 14px rgba(15, 35, 64, .22);
-  border: 1px solid #f0dfc2;
-  transition: transform .16s, color .16s;
+  gap: 5px;
+  height: 34px;
+  padding: 0 13px 0 10px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid rgba(56, 152, 255, .45);
+  color: #1b7edb;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px -8px rgba(28, 120, 215, .55), 0 0 0 3px rgba(86, 168, 255, .12);
+  transition: background .18s, border-color .18s, color .18s, box-shadow .18s, transform .18s;
+  animation: ci-expand-hint 3.6s ease-in-out infinite;
+  cursor: pointer;
 }
-.ci-mini-expand:hover { transform: scale(1.1); color: #b56a12; }
-.ci-mini-expand svg { width: 12px; height: 12px; }
+@keyframes ci-expand-hint {
+  0%, 78%, 100% { transform: translateY(-50%) translateX(0); }
+  84% { transform: translateY(-50%) translateX(-4px); }
+  90% { transform: translateY(-50%) translateX(0); }
+}
+.ci-mini-expand:hover {
+  background: #f0f8ff;
+  border-color: #4aa3ff;
+  color: #0f6fd0;
+  box-shadow: 0 10px 24px -6px rgba(28, 120, 215, .68), 0 0 0 4px rgba(86, 168, 255, .18);
+  transform: translateY(-50%) translateX(-3px);
+  animation: none;
+}
+.ci-mini-expand:active { transform: translateY(-50%) translateX(-1px) scale(.97); }
+.ci-mini-expand svg { width: 14px; height: 14px; flex: 0 0 14px; }
+.ci-mini-expand-t { display: inline-block; }
 
 /* ---------------- 弹窗遮罩与容器 ---------------- */
 .ci-overlay {
@@ -494,23 +523,37 @@ body.ci-modal-open { overflow: hidden !important; }
 .ci-faq-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
 .ci-faq-t { font-size: 12.5px; font-weight: 800; color: var(--ci-ink); flex: 0 0 auto; }
 .ci-faq-h { font-size: 11px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ci-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ci-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .ci-chip {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 11px;
+  height: 29px;
+  padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid #ead9bd;
-  background: #fffaf1;
-  color: var(--ci-gold-ink);
+  border: 1px solid rgba(56, 152, 255, .32);
+  background: rgba(56, 152, 255, .07);
+  color: #2f8de4;
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  transition: border-color .15s, background .15s, color .15s, transform .15s;
+  transition: padding .18s ease, border-color .15s, background .15s, color .15s, transform .15s, box-shadow .15s;
 }
-.ci-chip:hover { border-color: var(--ci-gold2); background: #fff3dd; transform: translateY(-1px); }
-.ci-chip.is-active { background: var(--ci-ink); border-color: var(--ci-ink); color: #ffd98d; }
+.ci-chip:hover {
+  border-color: #4aa3ff;
+  background: #eaf5ff;
+  color: #1677d2;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px -5px rgba(56, 152, 255, .5);
+}
+.ci-chip:active { transform: translateY(0) scale(.97); }
+.ci-chip.is-active {
+  padding: 0 18px;
+  border-color: #4aa3ff;
+  background: linear-gradient(180deg, #eaf5ff, #d9ecff);
+  color: #0f6fd0;
+  font-weight: 700;
+  box-shadow: 0 0 0 3px rgba(74, 163, 255, .16), 0 5px 12px -5px rgba(42, 132, 235, .55);
+}
 
 /* ---------------- 富文本需求编辑器 ---------------- */
 .ci-editor-card {
@@ -619,6 +662,8 @@ body.ci-modal-open { overflow: hidden !important; }
   gap: 6px;
 }
 .ci-submit {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -632,12 +677,34 @@ body.ci-modal-open { overflow: hidden !important; }
   font-size: 14.5px;
   font-weight: 800;
   letter-spacing: .02em;
-  box-shadow: 0 10px 22px -8px rgba(224, 123, 12, .65), inset 0 1px 0 rgba(255, 255, 255, .35);
+  box-shadow: 0 9px 22px -5px rgba(56, 152, 255, .68), inset 0 1px 0 rgba(255, 255, 255, .35);
   transition: transform .18s, box-shadow .18s, filter .18s;
+  animation: ci-submit-glow 2.2s ease-in-out infinite;
 }
-.ci-submit:hover { transform: translateY(-1px); filter: brightness(1.03); box-shadow: 0 14px 28px -8px rgba(224, 123, 12, .7); }
+.ci-submit::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .42), rgba(255, 255, 255, 0));
+  transform: skewX(-18deg);
+  animation: ci-submit-sheen 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes ci-submit-glow {
+  0%, 100% { box-shadow: 0 9px 22px -5px rgba(56, 152, 255, .55), 0 0 0 0 rgba(86, 168, 255, .42), inset 0 1px 0 rgba(255, 255, 255, .35); }
+  50% { box-shadow: 0 13px 30px -3px rgba(56, 152, 255, .88), 0 0 0 7px rgba(86, 168, 255, 0), inset 0 1px 0 rgba(255, 255, 255, .55); }
+}
+@keyframes ci-submit-sheen {
+  0%, 58% { left: -70%; }
+  100% { left: 130%; }
+}
+.ci-submit:hover { transform: translateY(-1px); filter: brightness(1.03); box-shadow: 0 14px 30px -4px rgba(56, 152, 255, .85), inset 0 1px 0 rgba(255, 255, 255, .4); }
 .ci-submit:active { transform: translateY(0) scale(.99); }
-.ci-submit[disabled] { opacity: .6; cursor: not-allowed; transform: none; filter: grayscale(.15); }
+.ci-submit[disabled] { opacity: .6; cursor: not-allowed; transform: none; filter: grayscale(.15); animation: none; box-shadow: 0 6px 14px -6px rgba(56, 152, 255, .4); }
+.ci-submit[disabled]::after { display: none; }
 .ci-submit svg { width: 16px; height: 16px; }
 .ci-foot-note { font-size: 11px; color: #94a3b8; text-align: center; }
 .ci-dialog.is-success .ci-foot { display: none; }
@@ -773,7 +840,6 @@ body.ci-modal-open { overflow: hidden !important; }
 .ci-root[dir="rtl"] .ci-prod-btn { text-align: right; }
 .ci-root[dir="rtl"] .ci-prod-item { text-align: right; }
 .ci-root[dir="rtl"] .ci-close { margin-left: 0; margin-right: auto; }
-.ci-root[dir="rtl"] .ci-mini::after { right: auto; left: calc(100% + 14px); }
 .ci-root[dir="rtl"] .ci-mini-expand svg { transform: scaleX(-1); }
 .ci-root[dir="rtl"] .ci-float-min svg { transform: scaleX(-1); }
 .ci-root[dir="rtl"] .ci-confirm-acts,
@@ -794,6 +860,7 @@ body.ci-modal-open { overflow: hidden !important; }
   .ci-contact-row { flex-direction: column; gap: 8px; }
   .ci-contact-f { flex: 1 1 auto; width: 100%; }
   .ci-mini-wrap { top: 70px; right: 12px; }
+  .ci-mini-expand { height: 32px; padding: 0 11px 0 9px; font-size: 11.5px; }
   .ci-editor { min-height: 118px; }
   .ci-recipient-badge { display: none; }
 }
@@ -806,7 +873,7 @@ body.ci-modal-open { overflow: hidden !important; }
 </style>
 </head>
 <body>
-<nav class="cms-topbar-nav" style="--cms-nav-bg:#ffffff;--cms-nav-text:#1f2937;--cms-hover:#d81b60;--cms-nav-height:88px"><div class="cms-topbar-inner"><button type="button" class="cms-nav-toggle" aria-label="菜单">&#9776;</button><a class="cms-topbar-logo" href="/ja/"><img src="../images/2026/12/22/logo_20261222160505A004.png.webp" alt="默认独立站" style="height:76px;"></a><ul class="cms-topbar-menu"><li class="cms-topbar-item"><a class="nav-link" href="/ja/"><span>ホーム</span></a></li><li class="cms-topbar-item has-child"><a class="nav-link" href="#"><span>テスト 2</span><span class="cms-topbar-arrow">&#9662;</span></a><div class="cms-topbar-dropdown cms-mega-dropdown"><div class="cms-mega-cols"><div class="cms-mega-col"><div class="cms-mega-col-head"><a class="cms-mega-col-image" href="https://pkstartent.com/ja/product-hexagon.html"><img src="../images/2026/11/28/main-red-1_20261128000049A003.png.webp" alt=""></a><a class="cms-mega-col-title" href="https://pkstartent.com/ja/product-hexagon.html">サブページ</a></div><ul class="cms-mega-links cms-mega-links-has-image"><li><a href="https://pkstartent.com/ja/product-hexagon.html"><span>3X3m</span></a></li><li><a href="#"><span>2X3m</span></a></li><li><a href="#"><span>3X4.5m</span></a></li><li><a href="#"><span>3X6m</span></a></li></ul></div><div class="cms-mega-col"><div class="cms-mega-col-head"><a class="cms-mega-col-image" href="#"><img src="../images/2026/11/28/main-blue-1_20261128000521A004.png.webp" alt=""></a><a class="cms-mega-col-title" href="#">白自动</a></div><ul class="cms-mega-links cms-mega-links-has-image"><li><a href="#"><span>3X3m</span></a></li><li><a href="#"><span>2X3m</span></a></li><li><a href="#"><span>3X4.5m</span></a></li><li><a href="#"><span>3*6m</span></a></li></ul></div><div class="cms-mega-col"><div class="cms-mega-col-head"><a class="cms-mega-col-image" href="#"><img src="../images/2026/11/28/六棱3X3加特写_20261128001542A006.png.webp" alt=""></a><a class="cms-mega-col-title" href="#">六棱帐篷</a></div><ul class="cms-mega-links cms-mega-links-has-image"><li><a href="#"><span>2*2m</span></a></li><li><a href="#"><span>2*3m</span></a></li><li><a href="#"><span>3*3m</span></a></li><li><a href="#"><span>3*4.5m</span></a></li><li><a href="#"><span>3*6m</span></a></li></ul></div></div></div></li><li class="cms-topbar-item has-child"><a class="nav-link" href="#"><span>篷布</span><span class="cms-topbar-arrow">&#9662;</span></a><div class="cms-topbar-dropdown cms-mega-dropdown"><div class="cms-mega-cols"><div class="cms-mega-col"><div class="cms-mega-col-head"><a class="cms-mega-col-title" href="#">牛津布</a></div></div></div></div></li><li class="cms-topbar-item has-child"><a class="nav-link" href="#"><span>关于我们</span><span class="cms-topbar-arrow">&#9662;</span></a><div class="cms-topbar-dropdown cms-mega-dropdown"><div class="cms-mega-cols"><div class="cms-mega-col"><div class="cms-mega-col-head"><a class="cms-mega-col-title" href="https://pkstartent.com/ja/factory.html">工厂介绍</a></div></div></div></div></li></ul><div class="cms-topbar-actions"><a href="#" class="cms-action-search" aria-label="搜索"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></a><a class="cms-topbar-cta" data-ci-trigger="nav" href="#">立即询价</a></div></div><div class="cms-lang"><button class="cms-lang-current" type="button" aria-haspopup="true" aria-expanded="false"><span class="cms-lang-flag">🇯🇵</span><span>日本語</span><span class="cms-lang-arrow">&#9662;</span></button><div class="cms-lang-panel"><a class="cms-lang-item" href="/en/"><span class="cms-lang-flag">🇬🇧</span><span>English</span></a><a class="cms-lang-item" href="/"><span class="cms-lang-flag">🇨🇳</span><span>简体中文</span></a><a class="cms-lang-item" href="/es/"><span class="cms-lang-flag">🇪🇸</span><span>Español</span></a><a class="cms-lang-item" href="/fr/"><span class="cms-lang-flag">🇫🇷</span><span>Français</span></a><a class="cms-lang-item" href="/de/"><span class="cms-lang-flag">🇩🇪</span><span>Deutsch</span></a><a class="cms-lang-item active" href="/ja/"><span class="cms-lang-flag">🇯🇵</span><span>日本語</span></a><a class="cms-lang-item" href="/ko/"><span class="cms-lang-flag">🇰🇷</span><span>한국어</span></a><a class="cms-lang-item" href="/ar/"><span class="cms-lang-flag">🇸🇦</span><span>العربية</span></a></div></div></nav><style>.cms-topbar,.cms-topbar-nav{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;}.cms-topbar ul,.cms-topbar-nav ul{list-style:none;margin:0;padding:0;}.cms-topbar a,.cms-topbar-nav a{text-decoration:none;color:inherit;}.cms-topbar-nav{--cms-nav-bg:#fff;--cms-nav-text:#1f2937;--cms-hover:#d81b60;position:fixed;top:0;left:0;right:0;width:100%;z-index:1000;background:transparent;border-bottom:1px solid transparent;color:#fff;font-size:14px;transition:background .25s,border-color .25s,box-shadow .25s,color .25s;}.cms-topbar-nav.is-scrolled{background:#fff;color:var(--cms-nav-text);border-bottom:1px solid #eef0f2;box-shadow:0 4px 18px rgba(0,0,0,.08);}.cms-topbar-nav:not(.is-scrolled) .cms-topbar-logo,.cms-topbar-nav:not(.is-scrolled) .cms-topbar-item>.nav-link,.cms-topbar-nav:not(.is-scrolled) .cms-action-search,.cms-topbar-nav:not(.is-scrolled) .cms-nav-toggle,.cms-topbar-nav:not(.is-scrolled) .cms-lang-current{color:#fff;}.cms-topbar-nav .cms-topbar-inner{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;width:100%;box-sizing:border-box;height:var(--cms-nav-height,64px);gap:20px;padding:0 24px;}.cms-topbar-nav>.cms-lang{position:absolute;top:0;right:32px;height:var(--cms-nav-height,64px);display:flex;align-items:center;z-index:1001;}.cms-topbar-nav .cms-nav-toggle{display:none;font-size:22px;background:none;border:none;color:inherit;cursor:pointer;padding:8px;}.cms-topbar-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--cms-nav-text);flex-shrink:0;}.cms-topbar-logo img{min-height:36px;max-height:48px;height:auto;width:auto;display:block;object-fit:contain;}.cms-topbar-menu{display:flex;align-items:center;gap:4px;height:100%;flex:1;justify-content:center;}.cms-topbar-item{position:relative;height:100%;}.cms-topbar-item>.nav-link{display:flex;align-items:center;height:100%;padding:0 18px;color:var(--cms-nav-text);font-weight:500;transition:color .2s;}.cms-topbar-item:hover>.nav-link{color:var(--cms-hover);}.cms-topbar-arrow{margin-left:6px;font-size:10px;opacity:.6;}.cms-topbar-dropdown{position:absolute;left:0;top:100%;min-width:200px;background:#fff;box-shadow:0 12px 32px rgba(0,0,0,.08);border-top:2px solid var(--cms-hover);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .25s,visibility .25s;z-index:99;}.cms-topbar-item.has-child:hover>.cms-topbar-dropdown{opacity:1;visibility:visible;transform:translateY(0);}.cms-topbar-dropdown ul{padding:8px 0;}.cms-topbar-dropdown li a{display:block;padding:9px 18px;color:#374151;transition:background .15s,color .15s;}.cms-topbar-dropdown li a:hover{background:#f3f4f6;color:var(--cms-hover);}.cms-topbar-dropdown.cms-mega-dropdown{left:0;width:max-content;min-width:347px;max-width:min(760px,calc(100vw - 48px));max-height:400px;overflow-y:auto;padding:22px 24px;box-sizing:border-box;}.cms-topbar-dropdown.cms-mega-dropdown ul{padding:0;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-cols{display:flex;flex-wrap:wrap;gap:20px 24px;align-items:flex-start;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col{flex:0 0 220px;width:220px;max-width:100%;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col-head{display:flex;align-items:center;gap:10px;padding:0 0 10px;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col-title{display:block;padding:0;font-size:16px;font-weight:700;line-height:24px;color:#1f2937;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col-image{display:block;flex:0 0 36px;width:36px;height:36px;overflow:hidden;border-radius:6px;background:transparent;padding:0;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col-image img{display:block;width:100%;height:100%;object-fit:cover;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-links{display:flex;flex-direction:column;gap:2px;margin-top:2px;padding-left:8px;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-links.cms-mega-links-has-image{padding-left:54px;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-links li{margin:0;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-links li a{display:flex;align-items:center;gap:8px;padding:5px 6px;margin:0 -6px;border-radius:4px;font-size:13px;line-height:1.5;color:#4b5563;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-links li a:hover{background:#f3f4f6;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-link-img{height:22px;max-width:40px;object-fit:contain;flex:0 0 auto;}.cms-topbar-actions{display:flex;align-items:center;gap:14px;flex-shrink:0;margin-left:auto;}.cms-action-search{display:inline-flex;color:var(--cms-nav-text);}.cms-action-search svg{display:block;}.cms-topbar-cta{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 18px;line-height:1;font-size:13px;border-radius:6px;background:var(--cms-hover);color:#fff;font-weight:600;transition:opacity .2s;white-space:nowrap;}.cms-topbar-cta:hover{opacity:.9;}.cms-topbar-nav .cms-lang-current{color:inherit;}.cms-topbar-nav:not(.is-scrolled) .cms-lang-current{background:linear-gradient(180deg,rgba(51,65,85,.34),rgba(51,65,85,.16));box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);}.cms-topbar-nav:not(.is-scrolled) .cms-lang-current:hover{background:linear-gradient(180deg,rgba(51,65,85,.50),rgba(51,65,85,.26));}.cms-topbar-nav.is-scrolled .cms-lang-current{background:linear-gradient(180deg,#f8fafc,#eef1f6);box-shadow:inset 0 0 0 1px rgba(15,23,42,.08);}.cms-topbar-nav.is-scrolled .cms-lang-current:hover{background:linear-gradient(180deg,#f1f4f9,#e6eaf1);}@media(max-width:768px){.cms-topbar-nav .cms-topbar-inner{padding:0 16px;padding-right:96px;flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:10px;gap:12px;}.cms-topbar-nav .cms-nav-toggle{display:block;}.cms-topbar-logo{margin-right:auto;}.cms-topbar-menu{display:none;flex-direction:column;width:100%;height:auto;align-items:stretch;flex:none;}.cms-topbar-menu.is-open{display:flex;}.cms-topbar-item{height:auto;}.cms-topbar-item>.nav-link{padding:12px 0;border-bottom:1px solid rgba(0,0,0,.06);justify-content:space-between;}.cms-topbar-dropdown{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;border-top:none;padding-left:12px;display:none;}.cms-topbar-item.has-child:hover>.cms-topbar-dropdown,.cms-topbar-item.cms-sub-open>.cms-topbar-dropdown{display:block;}.cms-topbar-dropdown.cms-mega-dropdown{position:static;width:auto;min-width:0;max-width:none;max-height:none;overflow:visible;padding:8px 0;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-cols{display:flex;flex-direction:column;flex-wrap:nowrap;gap:12px;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col{flex:none;width:100%;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col-image{flex:0 0 36px;width:36px;height:36px;max-width:36px;}.cms-topbar-actions{width:100%;justify-content:flex-end;margin-left:0;}.cms-topbar-nav>.cms-lang{right:16px;top:10px;height:auto;}}.cms-lang{position:relative;display:inline-flex;align-items:center;}.cms-lang-current{display:inline-flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;font-size:13px;color:inherit;padding:7px 10px;border-radius:8px;font-family:inherit;line-height:1;transition:background .2s,box-shadow .2s;}.cms-lang-current:hover{background:rgba(15,23,42,.08);}.cms-lang.topbar .cms-lang-current:hover{background:rgba(255,255,255,.18);}.cms-lang-flag{font-size:15px;line-height:1;}.cms-lang-arrow{font-size:10px;opacity:.7;}.cms-lang-panel{position:absolute;right:0;top:100%;margin-top:8px;min-width:178px;padding:6px;border-radius:12px;text-align:left;z-index:300;color:#6b7280;background:linear-gradient(180deg,#ffffff 0%,#f5f7fc 100%);box-shadow:0 0 0 1px rgba(255,255,255,.9),0 2px 6px rgba(15,23,42,.05),0 10px 24px rgba(15,23,42,.12),0 20px 44px rgba(216,27,96,.14);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s;}.cms-lang:hover>.cms-lang-panel,.cms-lang.cms-lang-open>.cms-lang-panel{opacity:1;visibility:visible;transform:translateY(0);}.cms-lang a.cms-lang-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:#6b7280;font-size:13px;font-weight:400;white-space:nowrap;transition:background .15s,color .15s;text-decoration:none;}.cms-lang a.cms-lang-item:hover{color:#374151;background:linear-gradient(90deg,rgba(148,163,184,.16),rgba(148,163,184,.04));}.cms-lang a.cms-lang-item.active{color:var(--cms-hover,#d81b60);font-weight:600;background:linear-gradient(90deg,#fff1f5,#fff8fa);}@media(max-width:768px){.cms-lang-panel{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;padding:4px 0;margin-top:0;background:linear-gradient(180deg,#ffffff,#f5f7fc);border-radius:10px;}}</style>
+<nav class="cms-topbar-nav" style="--cms-nav-bg:#ffffff;--cms-nav-text:#1f2937;--cms-hover:#d81b60;--cms-nav-height:88px"><div class="cms-topbar-inner"><button type="button" class="cms-nav-toggle" aria-label="菜单">&#9776;</button><a class="cms-topbar-logo" href="/ja/"><img src="../images/2026/12/22/logo_20261222160505A004.png" alt="默认独立站" style="height:76px;"></a><ul class="cms-topbar-menu"><li class="cms-topbar-item"><a class="nav-link" href="/ja/"><span>ホーム</span></a></li><li class="cms-topbar-item has-child"><a class="nav-link" href="#"><span>テスト 2</span><span class="cms-topbar-arrow">&#9662;</span></a><div class="cms-topbar-dropdown cms-mega-dropdown"><div class="cms-mega-cols"><div class="cms-mega-col"><div class="cms-mega-col-head"><a class="cms-mega-col-image" href="https://pkstartent.com/ja/product-hexagon.html"><img src="../images/2026/11/28/main-red-1_20261128000049A003.png" alt=""></a><a class="cms-mega-col-title" href="https://pkstartent.com/ja/product-hexagon.html">サブページ</a></div><ul class="cms-mega-links cms-mega-links-has-image"><li><a href="https://pkstartent.com/ja/product-hexagon.html"><span>3X3m</span></a></li><li><a href="#"><span>2X3m</span></a></li><li><a href="#"><span>3X4.5m</span></a></li><li><a href="#"><span>3X6m</span></a></li></ul></div><div class="cms-mega-col"><div class="cms-mega-col-head"><a class="cms-mega-col-image" href="#"><img src="../images/2026/11/28/main-blue-1_20261128000521A004.png" alt=""></a><a class="cms-mega-col-title" href="#">白自动</a></div><ul class="cms-mega-links cms-mega-links-has-image"><li><a href="#"><span>3X3m</span></a></li><li><a href="#"><span>2X3m</span></a></li><li><a href="#"><span>3X4.5m</span></a></li><li><a href="#"><span>3*6m</span></a></li></ul></div><div class="cms-mega-col"><div class="cms-mega-col-head"><a class="cms-mega-col-image" href="#"><img src="../images/2026/11/28/六棱3X3加特写_20261128001542A006.png" alt=""></a><a class="cms-mega-col-title" href="#">六棱帐篷</a></div><ul class="cms-mega-links cms-mega-links-has-image"><li><a href="#"><span>2*2m</span></a></li><li><a href="#"><span>2*3m</span></a></li><li><a href="#"><span>3*3m</span></a></li><li><a href="#"><span>3*4.5m</span></a></li><li><a href="#"><span>3*6m</span></a></li></ul></div></div></div></li><li class="cms-topbar-item has-child"><a class="nav-link" href="#"><span>篷布</span><span class="cms-topbar-arrow">&#9662;</span></a><div class="cms-topbar-dropdown cms-mega-dropdown"><div class="cms-mega-cols"><div class="cms-mega-col"><div class="cms-mega-col-head"><a class="cms-mega-col-title" href="#">牛津布</a></div></div></div></div></li><li class="cms-topbar-item has-child"><a class="nav-link" href="#"><span>关于我们</span><span class="cms-topbar-arrow">&#9662;</span></a><div class="cms-topbar-dropdown cms-mega-dropdown"><div class="cms-mega-cols"><div class="cms-mega-col"><div class="cms-mega-col-head"><a class="cms-mega-col-title" href="https://pkstartent.com/ja/factory.html">工厂介绍</a></div></div></div></div></li></ul><div class="cms-topbar-actions"><a href="#" class="cms-action-search" aria-label="搜索"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></a><a class="cms-topbar-cta" data-ci-trigger="nav" href="#">立即询价</a></div></div><div class="cms-lang"><button class="cms-lang-current" type="button" aria-haspopup="true" aria-expanded="false"><span class="cms-lang-flag">🇯🇵</span><span>日本語</span><span class="cms-lang-arrow">&#9662;</span></button><div class="cms-lang-panel"><a class="cms-lang-item" href="/en/"><span class="cms-lang-flag">🇬🇧</span><span>English</span></a><a class="cms-lang-item" href="/"><span class="cms-lang-flag">🇨🇳</span><span>简体中文</span></a><a class="cms-lang-item" href="/es/"><span class="cms-lang-flag">🇪🇸</span><span>Español</span></a><a class="cms-lang-item" href="/fr/"><span class="cms-lang-flag">🇫🇷</span><span>Français</span></a><a class="cms-lang-item" href="/de/"><span class="cms-lang-flag">🇩🇪</span><span>Deutsch</span></a><a class="cms-lang-item active" href="/ja/"><span class="cms-lang-flag">🇯🇵</span><span>日本語</span></a><a class="cms-lang-item" href="/ko/"><span class="cms-lang-flag">🇰🇷</span><span>한국어</span></a><a class="cms-lang-item" href="/ar/"><span class="cms-lang-flag">🇸🇦</span><span>العربية</span></a></div></div></nav><style>.cms-topbar,.cms-topbar-nav{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;}.cms-topbar ul,.cms-topbar-nav ul{list-style:none;margin:0;padding:0;}.cms-topbar a,.cms-topbar-nav a{text-decoration:none;color:inherit;}.cms-topbar-nav{--cms-nav-bg:#fff;--cms-nav-text:#1f2937;--cms-hover:#d81b60;position:fixed;top:0;left:0;right:0;width:100%;z-index:1000;background:transparent;border-bottom:1px solid transparent;color:#fff;font-size:14px;transition:background .25s,border-color .25s,box-shadow .25s,color .25s;}.cms-topbar-nav.is-scrolled{background:#fff;color:var(--cms-nav-text);border-bottom:1px solid #eef0f2;box-shadow:0 4px 18px rgba(0,0,0,.08);}.cms-topbar-nav:not(.is-scrolled) .cms-topbar-logo,.cms-topbar-nav:not(.is-scrolled) .cms-topbar-item>.nav-link,.cms-topbar-nav:not(.is-scrolled) .cms-action-search,.cms-topbar-nav:not(.is-scrolled) .cms-nav-toggle,.cms-topbar-nav:not(.is-scrolled) .cms-lang-current{color:#fff;}.cms-topbar-nav .cms-topbar-inner{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;width:100%;box-sizing:border-box;height:var(--cms-nav-height,64px);gap:20px;padding:0 24px;}.cms-topbar-nav>.cms-lang{position:absolute;top:0;right:32px;height:var(--cms-nav-height,64px);display:flex;align-items:center;z-index:1001;}.cms-topbar-nav .cms-nav-toggle{display:none;font-size:22px;background:none;border:none;color:inherit;cursor:pointer;padding:8px;}.cms-topbar-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--cms-nav-text);flex-shrink:0;}.cms-topbar-logo img{min-height:36px;max-height:48px;height:auto;width:auto;display:block;object-fit:contain;}.cms-topbar-menu{display:flex;align-items:center;gap:4px;height:100%;flex:1;justify-content:center;}.cms-topbar-item{position:relative;height:100%;}.cms-topbar-item>.nav-link{display:flex;align-items:center;height:100%;padding:0 18px;color:var(--cms-nav-text);font-weight:500;transition:color .2s;}.cms-topbar-item:hover>.nav-link{color:var(--cms-hover);}.cms-topbar-arrow{margin-left:6px;font-size:10px;opacity:.6;}.cms-topbar-dropdown{position:absolute;left:0;top:100%;min-width:200px;background:#fff;box-shadow:0 12px 32px rgba(0,0,0,.08);border-top:2px solid var(--cms-hover);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .25s,visibility .25s;z-index:99;}.cms-topbar-item.has-child:hover>.cms-topbar-dropdown{opacity:1;visibility:visible;transform:translateY(0);}.cms-topbar-dropdown ul{padding:8px 0;}.cms-topbar-dropdown li a{display:block;padding:9px 18px;color:#374151;transition:background .15s,color .15s;}.cms-topbar-dropdown li a:hover{background:#f3f4f6;color:var(--cms-hover);}.cms-topbar-dropdown.cms-mega-dropdown{left:0;width:max-content;min-width:347px;max-width:min(760px,calc(100vw - 48px));max-height:400px;overflow-y:auto;padding:22px 24px;box-sizing:border-box;}.cms-topbar-dropdown.cms-mega-dropdown ul{padding:0;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-cols{display:flex;flex-wrap:wrap;gap:20px 24px;align-items:flex-start;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col{flex:0 0 220px;width:220px;max-width:100%;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col-head{display:flex;align-items:center;gap:10px;padding:0 0 10px;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col-title{display:block;padding:0;font-size:16px;font-weight:700;line-height:24px;color:#1f2937;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col-image{display:block;flex:0 0 36px;width:36px;height:36px;overflow:hidden;border-radius:6px;background:transparent;padding:0;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col-image img{display:block;width:100%;height:100%;object-fit:cover;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-links{display:flex;flex-direction:column;gap:2px;margin-top:2px;padding-left:8px;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-links.cms-mega-links-has-image{padding-left:54px;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-links li{margin:0;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-links li a{display:flex;align-items:center;gap:8px;padding:5px 6px;margin:0 -6px;border-radius:4px;font-size:13px;line-height:1.5;color:#4b5563;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-links li a:hover{background:#f3f4f6;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-link-img{height:22px;max-width:40px;object-fit:contain;flex:0 0 auto;}.cms-topbar-actions{display:flex;align-items:center;gap:14px;flex-shrink:0;margin-left:auto;}.cms-action-search{display:inline-flex;color:var(--cms-nav-text);}.cms-action-search svg{display:block;}.cms-topbar-cta{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 18px;line-height:1;font-size:13px;border-radius:6px;background:var(--cms-hover);color:#fff;font-weight:600;transition:opacity .2s;white-space:nowrap;}.cms-topbar-cta:hover{opacity:.9;}.cms-topbar-nav .cms-lang-current{color:inherit;}.cms-topbar-nav:not(.is-scrolled) .cms-lang-current{background:linear-gradient(180deg,rgba(51,65,85,.34),rgba(51,65,85,.16));box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);}.cms-topbar-nav:not(.is-scrolled) .cms-lang-current:hover{background:linear-gradient(180deg,rgba(51,65,85,.50),rgba(51,65,85,.26));}.cms-topbar-nav.is-scrolled .cms-lang-current{background:linear-gradient(180deg,#f8fafc,#eef1f6);box-shadow:inset 0 0 0 1px rgba(15,23,42,.08);}.cms-topbar-nav.is-scrolled .cms-lang-current:hover{background:linear-gradient(180deg,#f1f4f9,#e6eaf1);}@media(max-width:768px){.cms-topbar-nav .cms-topbar-inner{padding:0 16px;padding-right:96px;flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:10px;gap:12px;}.cms-topbar-nav .cms-nav-toggle{display:block;}.cms-topbar-logo{margin-right:auto;}.cms-topbar-menu{display:none;flex-direction:column;width:100%;height:auto;align-items:stretch;flex:none;}.cms-topbar-menu.is-open{display:flex;}.cms-topbar-item{height:auto;}.cms-topbar-item>.nav-link{padding:12px 0;border-bottom:1px solid rgba(0,0,0,.06);justify-content:space-between;}.cms-topbar-dropdown{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;border-top:none;padding-left:12px;display:none;}.cms-topbar-item.has-child:hover>.cms-topbar-dropdown,.cms-topbar-item.cms-sub-open>.cms-topbar-dropdown{display:block;}.cms-topbar-dropdown.cms-mega-dropdown{position:static;width:auto;min-width:0;max-width:none;max-height:none;overflow:visible;padding:8px 0;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-cols{display:flex;flex-direction:column;flex-wrap:nowrap;gap:12px;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col{flex:none;width:100%;}.cms-topbar-dropdown.cms-mega-dropdown .cms-mega-col-image{flex:0 0 36px;width:36px;height:36px;max-width:36px;}.cms-topbar-actions{width:100%;justify-content:flex-end;margin-left:0;}.cms-topbar-nav>.cms-lang{right:16px;top:10px;height:auto;}}.cms-lang{position:relative;display:inline-flex;align-items:center;}.cms-lang-current{display:inline-flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;font-size:13px;color:inherit;padding:7px 10px;border-radius:8px;font-family:inherit;line-height:1;transition:background .2s,box-shadow .2s;}.cms-lang-current:hover{background:rgba(15,23,42,.08);}.cms-lang.topbar .cms-lang-current:hover{background:rgba(255,255,255,.18);}.cms-lang-flag{font-size:15px;line-height:1;}.cms-lang-arrow{font-size:10px;opacity:.7;}.cms-lang-panel{position:absolute;right:0;top:100%;margin-top:8px;min-width:178px;padding:6px;border-radius:12px;text-align:left;z-index:300;color:#6b7280;background:linear-gradient(180deg,#ffffff 0%,#f5f7fc 100%);box-shadow:0 0 0 1px rgba(255,255,255,.9),0 2px 6px rgba(15,23,42,.05),0 10px 24px rgba(15,23,42,.12),0 20px 44px rgba(216,27,96,.14);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s;}.cms-lang:hover>.cms-lang-panel,.cms-lang.cms-lang-open>.cms-lang-panel{opacity:1;visibility:visible;transform:translateY(0);}.cms-lang a.cms-lang-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:#6b7280;font-size:13px;font-weight:400;white-space:nowrap;transition:background .15s,color .15s;text-decoration:none;}.cms-lang a.cms-lang-item:hover{color:#374151;background:linear-gradient(90deg,rgba(148,163,184,.16),rgba(148,163,184,.04));}.cms-lang a.cms-lang-item.active{color:var(--cms-hover,#d81b60);font-weight:600;background:linear-gradient(90deg,#fff1f5,#fff8fa);}@media(max-width:768px){.cms-lang-panel{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;padding:4px 0;margin-top:0;background:linear-gradient(180deg,#ffffff,#f5f7fc);border-radius:10px;}}</style>
 <div class="cms-site">
 
 </div>
@@ -819,8 +886,8 @@ body.ci-modal-open { overflow: hidden !important; }
 </div>
 <div class="f-contact-row">
 <div class="f-contact"><span class="f-ico"><svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='4' width='20' height='16' rx='2'/><path d='M2 6l10 7 10-7'/></svg></span><div class="f-contact-text"><div class="f-contact-label">メールボックス</div><a class="f-contact-val" href="mailto:mandy@pxktent.com">mandy@pixingke.com</a></div></div>
-<div class="f-contact"><span class="f-ico"><svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z'/></svg></span><div class="f-contact-text"><div class="f-contact-label">WhatsApp</div><a class="f-contact-val" href="https://wa.me/8617866685730" target="_blank" rel="noopener noreferrer">+86 17866685730</a></div><div class="f-contact-qr"><img src="../images/2026/12/21/whatapp_20261221151056A001.png.webp" alt="WhatsApp QR"><div class="f-qr-title">スキャンコードコンサルティング</div></div></div>
-<div class="f-contact"><span class="f-ico"><svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M15.5 10.2a5.2 5.2 0 0 0-5.2-5.2 5.2 5.2 0 0 0-5.2 5.2c0 1.6.7 3 1.9 4L6 16.5l2.4-1.1c.6.2 1.2.3 1.9.3'/><circle cx='9' cy='9.5' r='.7' fill='currentColor' stroke='none'/><circle cx='12' cy='9.5' r='.7' fill='currentColor' stroke='none'/><path d='M21 14.8a4.4 4.4 0 0 1-4.4 4.4c-.7 0-1.3-.1-1.9-.4L11.9 20l.6-2a4.4 4.4 0 1 1 8.5-3.2z'/><circle cx='16.6' cy='14' r='.6' fill='currentColor' stroke='none'/><circle cx='19' cy='14' r='.6' fill='currentColor' stroke='none'/></svg></span><div class="f-contact-text"></div><div class="f-contact-qr"><img src="../images/2026/12/24/微信_20261224163518A002.png.webp" alt="wechat QR"></div></div>
+<div class="f-contact"><span class="f-ico"><svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z'/></svg></span><div class="f-contact-text"><div class="f-contact-label">WhatsApp</div><a class="f-contact-val" href="https://wa.me/8617866685730" target="_blank" rel="noopener noreferrer">+86 17866685730</a></div><div class="f-contact-qr"><img src="../images/2026/12/21/whatapp_20261221151056A001.png" alt="WhatsApp QR"><div class="f-qr-title">スキャンコードコンサルティング</div></div></div>
+<div class="f-contact"><span class="f-ico"><svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M15.5 10.2a5.2 5.2 0 0 0-5.2-5.2 5.2 5.2 0 0 0-5.2 5.2c0 1.6.7 3 1.9 4L6 16.5l2.4-1.1c.6.2 1.2.3 1.9.3'/><circle cx='9' cy='9.5' r='.7' fill='currentColor' stroke='none'/><circle cx='12' cy='9.5' r='.7' fill='currentColor' stroke='none'/><path d='M21 14.8a4.4 4.4 0 0 1-4.4 4.4c-.7 0-1.3-.1-1.9-.4L11.9 20l.6-2a4.4 4.4 0 1 1 8.5-3.2z'/><circle cx='16.6' cy='14' r='.6' fill='currentColor' stroke='none'/><circle cx='19' cy='14' r='.6' fill='currentColor' stroke='none'/></svg></span><div class="f-contact-text"></div><div class="f-contact-qr"><img src="../images/2026/12/24/微信_20261224163518A002.png" alt="wechat QR"></div></div>
 <a class="f-contact is-icon-only" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><span class="f-ico"><svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='2' width='20' height='20' rx='4'/><path d='M7 10v7M7 7v.01M11 17v-4a2 2 0 0 1 4 0v4M11 10v7'/></svg></span></a>
 <a class="f-contact is-icon-only" href="https://www.facebook.com/share/191w6RbzAm/" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook"><span class="f-ico"><svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8a1 1 0 0 1 1-1z'/></svg></span></a>
 <a class="f-contact is-icon-only" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><span class="f-ico"><svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='18' rx='5'/><circle cx='12' cy='12' r='4'/><circle cx='17.5' cy='6.5' r='1'/></svg></span></a>
@@ -874,6 +941,7 @@ body.ci-modal-open { overflow: hidden !important; }
     bullet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="17" r="1.1" fill="currentColor" stroke="none"/><path d="M9.5 7h10M9.5 12h10M9.5 17h10"/></svg>',
     link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 4.9"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.4 2.4a5 5 0 0 0 7.1 7.1l1.4-1.4"/></svg>',
     clear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h6M7 17l11-11 3 3-8.5 8.5H9L7 17z"/><path d="M4 4l16 16"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
     art: '<svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="62" r="52" fill="rgba(255,255,255,.16)"/><circle cx="60" cy="62" r="41" fill="rgba(255,255,255,.2)"/><path d="M24 88L58 39l34 49H24z" fill="#fff"/><path d="M58 39v49" stroke="#e9a23b" stroke-width="3"/><path d="M58 39L46 88M58 39l12 49" stroke="#e9a23b" stroke-width="2" opacity=".55"/><path d="M43 88L58 60l15 28H43z" fill="rgba(233,162,59,.2)"/><rect x="69" y="16" width="37" height="28" rx="11" fill="#fff"/><path d="M78 44l-4 9 13-9H78z" fill="#fff"/><circle cx="79" cy="30" r="2.5" fill="#e9a23b"/><circle cx="87.5" cy="30" r="2.5" fill="#e9a23b"/><circle cx="96" cy="30" r="2.5" fill="#e9a23b"/></svg>'
   };
 
@@ -946,8 +1014,8 @@ body.ci-modal-open { overflow: hidden !important; }
 
     // 小形态
     html += '<div class="ci-mini-wrap">';
-    html += '<button type="button" class="ci-mini" data-act="open-mini" aria-label="' + esc(F.miniTip || '') + '" data-tip="' + esc(F.miniTip || '') + '">' + ICON.chat + '<span class="ci-mini-badge">1</span></button>';
-    html += '<button type="button" class="ci-mini-expand" data-act="expand" aria-label="' + esc(F.expand || '') + '" title="' + esc(F.expand || '') + '">' + ICON.chevLeft + '</button>';
+    html += '<button type="button" class="ci-mini" data-act="open-mini" aria-label="' + esc(F.miniTip || '') + '" title="' + esc(F.miniTip || '') + '">' + ICON.chat + '<span class="ci-mini-badge">1</span></button>';
+    html += '<button type="button" class="ci-mini-expand" data-act="expand" aria-label="' + esc(F.expand || '') + '" title="' + esc(F.expand || '') + '">' + ICON.expand + '<span class="ci-mini-expand-t">' + esc(F.expand || '') + '</span></button>';
     html += '</div>';
 
     // 弹窗
@@ -984,12 +1052,14 @@ body.ci-modal-open { overflow: hidden !important; }
     html += '<option value="' + esc(D.unitDozens || 'dozens') + '">' + esc(D.unitDozens || '') + '</option>';
     html += '</select></div></div>';
 
-    // FAQ 选项
-    html += '<div class="ci-faq"><div class="ci-faq-head"><span class="ci-faq-t">' + esc(D.faqTitle || '') + '</span><span class="ci-faq-h">' + esc(D.faqHint || '') + '</span></div><div class="ci-chips">';
-    for (var ci = 0; ci < CHIPS.length; ci++) {
-      html += '<button type="button" class="ci-chip" data-chip="' + esc(CHIPS[ci].id) + '">' + esc(CHIPS[ci].label) + '</button>';
+    // FAQ 选项（站点未配置任何常用询盘时不渲染该区域）
+    if (CHIPS.length) {
+      html += '<div class="ci-faq"><div class="ci-faq-head"><span class="ci-faq-t">' + esc(D.faqTitle || '') + '</span><span class="ci-faq-h">' + esc(D.faqHint || '') + '</span></div><div class="ci-chips">';
+      for (var ci = 0; ci < CHIPS.length; ci++) {
+        html += '<button type="button" class="ci-chip" data-chip="' + esc(CHIPS[ci].id) + '">' + esc(CHIPS[ci].label) + '</button>';
+      }
+      html += '</div></div>';
     }
-    html += '</div></div>';
 
     // 需求富文本编辑器
     html += '<div class="ci-editor-card">';
