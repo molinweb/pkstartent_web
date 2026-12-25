@@ -595,18 +595,42 @@ body.ci-modal-open { overflow: hidden !important; }
   margin-bottom: 8px;
 }
 .ci-contact-tip svg { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 1px; color: #d99a2b; }
-.ci-err {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: #c0392b;
-  background: #fdeeec;
-  border: 1px solid #f8d3ce;
-  border-radius: 9px;
-  padding: 7px 10px;
-  margin-bottom: 8px;
+/* 轻量 toast：浮在弹窗顶部，不占表单版面 */
+.ci-toast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: calc(100% - 32px);
+  padding: 8px 15px;
+  border-radius: 8px;
+  background: rgba(28, 34, 44, .9);
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 8px 22px -8px rgba(8, 17, 31, .45);
+  pointer-events: none;
+  animation: ci-toast-in .18s ease;
 }
+.ci-toast[hidden] { display: none; }
+@keyframes ci-toast-in {
+  from { opacity: 0; transform: translate(-50%, -6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+/* 校验失败时输入框标红 */
+.ci-in.is-invalid,
+.ci-in.is-invalid:focus {
+  border-color: #e05252;
+  box-shadow: 0 0 0 3px rgba(224, 82, 82, .14);
+}
+.ci-editor-card.is-invalid {
+  border-color: #e05252;
+  box-shadow: 0 0 0 3px rgba(224, 82, 82, .12);
+}
+.ci-editor-card.is-invalid .ci-lbl { color: #c0392b; }
 .ci-hp { position: absolute !important; left: -9999px !important; top: auto !important; width: 1px !important; height: 1px !important; overflow: hidden !important; opacity: 0; pointer-events: none; }
 
 /* ---------------- 底部提交 ---------------- */
@@ -937,6 +961,7 @@ body.ci-modal-open { overflow: hidden !important; }
   var lastRenderedText = '';
   var dirty = false;
   var submitting = false;
+  var toastTimer = null;
   var dialogOpen = false;
   var currentProducts = PRODUCTS.slice();
   var els = {};
@@ -976,6 +1001,7 @@ body.ci-modal-open { overflow: hidden !important; }
     // 弹窗
     html += '<div class="ci-overlay" hidden>';
     html += '<div class="ci-dialog" role="dialog" aria-modal="true" aria-labelledby="ciTitle">';
+    html += '<div class="ci-toast" data-toast hidden role="alert" aria-live="polite"><span data-toast-t></span></div>';
     html += '<div class="ci-head"><span class="ci-head-ico">' + ICON.chat + '</span>';
     html += '<div class="ci-head-txt"><div class="ci-title" id="ciTitle">' + esc(D.title || '') + '</div><div class="ci-sub">' + esc(D.subtitle || '') + '</div></div>';
     html += '<button type="button" class="ci-close" data-act="close" aria-label="' + esc(D.close || '') + '" title="' + esc(D.close || '') + '">' + ICON.close + '</button></div>';
@@ -1028,14 +1054,12 @@ body.ci-modal-open { overflow: hidden !important; }
     html += '</div></div>';
     html += '<div class="ci-editor" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false" data-editor data-ph="' + esc(D.messagePh || '') + '"></div>';
     html += '</div>';
-    html += '<div class="ci-err" data-err-msg hidden>' + ICON.alert + '<span data-err-msg-t></span></div>';
 
     // 联系方式（选填）
     html += '<div class="ci-contact-row">';
     html += '<div class="ci-contact-f"><label class="ci-lbl" for="ciEmail">' + esc(D.emailLabel || '') + '</label><input type="email" class="ci-in" id="ciEmail" data-email placeholder="' + esc(D.emailPh || '') + '" autocomplete="email" inputmode="email"></div>';
     html += '<div class="ci-contact-f"><label class="ci-lbl" for="ciName">' + esc(D.nameLabel || '') + '</label><input type="text" class="ci-in" id="ciName" data-name placeholder="' + esc(D.namePh || '') + '" autocomplete="name"></div>';
     html += '</div>';
-    html += '<div class="ci-err" data-err-email hidden>' + ICON.alert + '<span data-err-email-t></span></div>';
     html += '<div class="ci-contact-tip">' + ICON.info + '<span>' + esc(D.contactTip || '') + '</span></div>';
     // 蜜罐字段（防机器人，正常访客不可见）
     html += '<input type="text" class="ci-hp" tabindex="-1" autocomplete="off" data-hp aria-hidden="true">';
@@ -1081,6 +1105,7 @@ body.ci-modal-open { overflow: hidden !important; }
     els.confirm = $('.ci-confirm', root);
     els.mask = $('.ci-mask', root);
     els.editor = $('[data-editor]', root);
+    els.editorCard = $('.ci-editor-card', root);
     els.prodBtn = $('.ci-prod-btn', root);
     els.prodPanel = $('.ci-prod-panel', root);
     els.prodSearch = $('[data-prod-q]', root);
@@ -1091,8 +1116,8 @@ body.ci-modal-open { overflow: hidden !important; }
     els.email = $('[data-email]', root);
     els.name = $('[data-name]', root);
     els.hp = $('[data-hp]', root);
-    els.errMsg = $('[data-err-msg]', root);
-    els.errEmail = $('[data-err-email]', root);
+    els.toast = $('[data-toast]', root);
+    els.toastText = $('[data-toast-t]', els.toast);
     els.successMail = $('[data-success-mail]', root);
     els.submitBtn = $('.ci-submit', root);
     els.chips = $all('.ci-chip', root);
@@ -1239,14 +1264,28 @@ body.ci-modal-open { overflow: hidden !important; }
     }
   }
 
-  // ---------------- 校验 ----------------
-  function showErr(el, textEl, msg) {
-    el.hidden = false;
-    textEl.textContent = msg;
+  // ---------------- 校验（普通 toast + 输入框标红） ----------------
+  function clearInvalid() {
+    if (els.editorCard) els.editorCard.classList.remove('is-invalid');
+    if (els.email) els.email.classList.remove('is-invalid');
+  }
+  function hideToast() {
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (els.toast) els.toast.hidden = true;
+  }
+  function showToast(msg, invalidEl, focusEl) {
+    if (!msg) return;
+    hideToast();
+    clearInvalid();
+    els.toastText.textContent = msg;
+    els.toast.hidden = false;
+    if (invalidEl) invalidEl.classList.add('is-invalid');
+    if (focusEl) { try { focusEl.focus(); } catch (e) { /* ignore */ } }
+    toastTimer = setTimeout(hideToast, 2600);
   }
   function hideErrors() {
-    els.errMsg.hidden = true;
-    els.errEmail.hidden = true;
+    hideToast();
+    clearInvalid();
   }
   function validEmail(v) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -1470,14 +1509,12 @@ body.ci-modal-open { overflow: hidden !important; }
     hideErrors();
     var msgText = getMessageText();
     if (msgText.length < 2) {
-      showErr(els.errMsg, $('[data-err-msg-t]', els.errMsg), D.errMessage || '');
-      try { els.editor.focus(); } catch (e) { /* ignore */ }
+      showToast(D.errMessage || '', els.editorCard, els.editor);
       return;
     }
     var email = String(els.email.value || '').trim();
     if (email && !validEmail(email)) {
-      showErr(els.errEmail, $('[data-err-email-t]', els.errEmail), D.errEmail || '');
-      try { els.email.focus(); } catch (e) { /* ignore */ }
+      showToast(D.errEmail || '', els.email, els.email);
       return;
     }
     var payload = collectPayload();
@@ -1488,17 +1525,17 @@ body.ci-modal-open { overflow: hidden !important; }
       if (code === 200 || code === 0) {
         onSuccess(email);
       } else if (code === 4291 || code === 429) {
-        showErr(els.errMsg, $('[data-err-msg-t]', els.errMsg), D.errTooFast || '');
+        showToast(D.errTooFast || '');
       } else if (code === 4001) {
-        showErr(els.errMsg, $('[data-err-msg-t]', els.errMsg), D.errMessage || '');
+        showToast(D.errMessage || '', els.editorCard, els.editor);
       } else if (code === 4002) {
-        showErr(els.errEmail, $('[data-err-email-t]', els.errEmail), D.errEmail || '');
+        showToast(D.errEmail || '', els.email, els.email);
       } else {
-        showErr(els.errMsg, $('[data-err-msg-t]', els.errMsg), fill(D.errSubmit || '', { email: CONTACT_EMAIL }));
+        showToast(fill(D.errSubmit || '', { email: CONTACT_EMAIL }));
       }
     }, function () {
       setSubmitting(false);
-      showErr(els.errMsg, $('[data-err-msg-t]', els.errMsg), D.errNetwork || '');
+      showToast(D.errNetwork || '');
     });
   }
   function onSuccess(email) {
@@ -1635,7 +1672,7 @@ body.ci-modal-open { overflow: hidden !important; }
         autoKind = null;
         $all('.ci-chip', els.root).forEach(function (c) { c.classList.remove('is-active'); });
       }
-      if (cur.length >= 2) els.errMsg.hidden = true;
+      if (cur.length >= 2) { els.editorCard.classList.remove('is-invalid'); hideToast(); }
       dirty = true;
     });
     // 粘贴纯文本，避免带入外部样式/脚本
@@ -1669,8 +1706,8 @@ body.ci-modal-open { overflow: hidden !important; }
       if (v !== els.qty.value) els.qty.value = v;
       dirty = true;
     });
-    els.email.addEventListener('input', function () { els.errEmail.hidden = true; dirty = true; });
-    els.name.addEventListener('input', function () { dirty = true; });
+    els.email.addEventListener('input', function () { els.email.classList.remove('is-invalid'); hideToast(); dirty = true; });
+    els.name.addEventListener('input', function () { hideToast(); dirty = true; });
     els.unit.addEventListener('change', function () { dirty = true; });
   }
 
